@@ -1,0 +1,175 @@
+// // android/app/build.gradle
+
+// plugins {
+//   id "com.android.application"
+//   id "org.jetbrains.kotlin.android"
+//   id "dev.flutter.flutter-gradle-plugin"  // ✅ keep LAST
+//   // If you actually use these, add here (not via `apply` at bottom):
+//   // id "com.google.gms.google-services"
+//   // id "com.google.firebase.crashlytics"
+// }
+
+// def localProperties = new Properties()
+// def localPropertiesFile = rootProject.file('local.properties')
+// if (localPropertiesFile.exists()) {
+//   localPropertiesFile.withReader('UTF-8') { reader -> localProperties.load(reader) }
+// } else {
+//   throw new FileNotFoundException("local.properties not found. Run `flutter pub get` once.")
+// }
+
+// def keystoreProperties = new Properties()
+// def keystorePropertiesFile = rootProject.file('key.properties')
+// if (keystorePropertiesFile.exists()) {
+//   keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+// }
+
+// def flutterVersionCode = (localProperties.getProperty('flutter.versionCode') ?: '1') as int
+// def flutterVersionName = localProperties.getProperty('flutter.versionName') ?: '1.0'
+
+// android {
+//   namespace "com.fundbucks.app"
+
+//   // Use values provided by the Flutter plugin (safe & future-proof)
+//   compileSdk = flutter.compileSdk
+//   ndkVersion = flutter.ndkVersion
+
+//   defaultConfig {
+//     applicationId "com.fundbucks.app"
+//     minSdk = flutter.minSdkVersion
+//     targetSdk = flutter.targetSdkVersion
+//     versionCode = flutterVersionCode
+//     versionName = flutterVersionName
+//     multiDexEnabled true
+//   }
+
+//   // Java/Kotlin 17
+//   compileOptions {
+//     sourceCompatibility = JavaVersion.VERSION_17
+//     targetCompatibility = JavaVersion.VERSION_17
+//     coreLibraryDesugaringEnabled true
+//   }
+//   kotlinOptions {
+//     jvmTarget = '17'
+//   }
+
+//   sourceSets { main.java.srcDirs += 'src/main/kotlin' }
+
+//   signingConfigs {
+//     release {
+//       keyAlias keystoreProperties['keyAlias']
+//       keyPassword keystoreProperties['keyPassword']
+//       storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+//       storePassword keystoreProperties['storePassword']
+//     }
+//   }
+
+//   buildTypes {
+//     release {
+//       minifyEnabled false
+//       shrinkResources false
+//       proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+//       signingConfig signingConfigs.release
+//     }
+//   }
+// }
+
+// // No `flutter { source '../..' }` block needed with the new plugin
+
+// dependencies {
+//   implementation 'com.appsflyer:af-android-sdk:6.1.4'
+//   coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
+//   implementation 'org.slf4j:slf4j-simple:1.7.36'
+// }
+
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withReader('UTF-8') { reader ->
+        localProperties.load(reader)
+    }
+}
+
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+def flutterRoot = localProperties.getProperty('flutter.sdk')
+if (flutterRoot == null) {
+    throw new FileNotFoundException("Flutter SDK not found. Define location with flutter.sdk in the local.properties file.")
+}
+
+def flutterVersionCode = localProperties.getProperty('flutter.versionCode')
+if (flutterVersionCode == null) {
+    flutterVersionCode = '1'
+}
+
+def flutterVersionName = localProperties.getProperty('flutter.versionName')
+if (flutterVersionName == null) {
+    flutterVersionName = '1.0'
+}
+
+apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+apply from: "$flutterRoot/packages/flutter_tools/gradle/flutter.gradle"
+
+android {
+    namespace "com.fundbucks.app"
+    compileSdkVersion 35
+    // ndkVersion flutter.ndkVersion
+    ndkVersion "25.1.8937393"
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+        coreLibraryDesugaringEnabled true 
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+
+    sourceSets {
+        main.java.srcDirs += 'src/main/kotlin'
+    }
+
+    defaultConfig {
+        applicationId "com.fundbucks.app"
+        minSdkVersion 21
+        targetSdkVersion 35
+        versionCode flutterVersionCode.toInteger()
+        versionName flutterVersionName
+        multiDexEnabled true
+    }
+
+    signingConfigs {
+        release {
+            keyAlias keystoreProperties['keyAlias']
+            keyPassword keystoreProperties['keyPassword']
+            storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+            storePassword keystoreProperties['storePassword']
+        }
+    }
+
+    buildTypes {
+        release {
+        minifyEnabled false
+        shrinkResources false   // ✅ helps reduce APK size
+        proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        signingConfig signingConfigs.release
+    }
+    }
+}
+
+flutter {
+    source '../..'
+}
+
+dependencies {
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
+    implementation 'com.appsflyer:af-android-sdk:6.1.4'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
+    implementation 'org.slf4j:slf4j-simple:1.7.36'
+}
+

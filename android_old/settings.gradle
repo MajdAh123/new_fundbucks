@@ -1,0 +1,29 @@
+cat > android/settings.gradle <<'EOF'
+pluginManagement {
+  def props = new Properties()
+  def f = new File(rootDir, "local.properties")
+  assert f.exists()
+  f.withReader("UTF-8") { props.load(it) }
+  def flutterSdk = props.getProperty("flutter.sdk")
+  assert flutterSdk != null : "flutter.sdk not set in local.properties"
+
+  includeBuild("$flutterSdk/packages/flutter_tools/gradle")
+
+  repositories {
+    google()
+    mavenCentral()
+    gradlePluginPortal()
+  }
+}
+
+plugins {
+  id "dev.flutter.flutter-plugin-loader"       // no version here
+  id "com.android.application" version "8.7.3" apply false
+  id "org.jetbrains.kotlin.android" version "2.0.20" apply false
+  // If you use them, keep here (apply false) and add to app/plugins too:
+  // id "com.google.gms.google-services" version "4.4.2" apply false
+  // id "com.google.firebase.crashlytics" version "3.0.2" apply false
+}
+
+include(":app")
+EOF

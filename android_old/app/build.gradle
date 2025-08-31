@@ -1,0 +1,77 @@
+cat > android/app/build.gradle <<'EOF'
+// CLEAN one-block file
+
+plugins {
+  id "com.android.application"
+  id "org.jetbrains.kotlin.android"
+  id "dev.flutter.flutter-gradle-plugin"   // keep LAST
+}
+
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+  localPropertiesFile.withReader('UTF-8') { reader -> localProperties.load(reader) }
+} else {
+  throw new FileNotFoundException("local.properties not found. Run `flutter pub get` once.")
+}
+
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+  keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+def flutterVersionCode = (localProperties.getProperty('flutter.versionCode') ?: '1') as int
+def flutterVersionName = localProperties.getProperty('flutter.versionName') ?: '1.0'
+
+android {
+  namespace "com.fundbucks.app"
+
+  // Use versions from the Flutter plugin
+  compileSdk = flutter.compileSdk
+  ndkVersion = flutter.ndkVersion
+
+  defaultConfig {
+    applicationId "com.fundbucks.app"
+    minSdk = flutter.minSdkVersion
+    targetSdk = flutter.targetSdkVersion
+    versionCode = flutterVersionCode
+    versionName = flutterVersionName
+    multiDexEnabled true
+  }
+
+  compileOptions {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+    coreLibraryDesugaringEnabled true
+  }
+  kotlinOptions { jvmTarget = '17' }
+
+  sourceSets { main.java.srcDirs += 'src/main/kotlin' }
+
+  signingConfigs {
+    release {
+      keyAlias keystoreProperties['keyAlias']
+      keyPassword keystoreProperties['keyPassword']
+      storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+      storePassword keystoreProperties['storePassword']
+    }
+  }
+
+  buildTypes {
+    release {
+      minifyEnabled false
+      shrinkResources false
+      proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+      signingConfig signingConfigs.release
+    }
+  }
+}
+
+dependencies {
+  coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
+  implementation 'com.appsflyer:af-android-sdk:6.1.4'
+  implementation 'org.slf4j:slf4j-simple:1.7.36'
+}
+EOF
+    

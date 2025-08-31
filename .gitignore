@@ -1,0 +1,10 @@
+/build/
+/ios/build/
+/android/build/
+/android/app/build/
+/android/**/intermediates/
+/android/**/outputs/
+*.apk
+*.aab
+*.ipa
+*.xcarchive

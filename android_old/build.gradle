@@ -1,0 +1,15 @@
+cat > android/build.gradle <<'EOF'
+allprojects {
+  repositories {
+    google()
+    mavenCentral()
+  }
+}
+
+rootProject.buildDir = '../build'
+
+tasks.register("clean", Delete) {
+  delete rootProject.buildDir
+}
+EOF
+    
